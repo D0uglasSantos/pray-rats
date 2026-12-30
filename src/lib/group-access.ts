@@ -5,12 +5,12 @@ export async function isUserGroupMember(
   groupId: string,
   userId: string,
 ): Promise<boolean> {
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from("group_members")
     .select("user_id")
     .eq("group_id", groupId)
     .eq("user_id", userId)
     .maybeSingle();
 
-  return Boolean(data);
+  return !error && Boolean(data);
 }
