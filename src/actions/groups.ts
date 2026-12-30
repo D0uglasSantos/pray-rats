@@ -512,9 +512,10 @@ export async function getGroupStats(groupId: string, startDate: string | null) {
   const supabase = await createClient();
   const {
     data: { user },
+    error: authError,
   } = await supabase.auth.getUser();
 
-  if (user && !(await isUserGroupMember(supabase, groupId, user.id))) {
+  if (authError || !user || !(await isUserGroupMember(supabase, groupId, user.id))) {
     return { totalCheckins: 0, avgCheckinsPerDay: 0 };
   }
 

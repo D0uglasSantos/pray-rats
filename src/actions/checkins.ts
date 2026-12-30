@@ -638,9 +638,10 @@ export async function getFeedCheckins(
   const supabase = await createClient();
   const {
     data: { user },
+    error: authError,
   } = await supabase.auth.getUser();
 
-  if (user && !(await isUserGroupMember(supabase, groupId, user.id))) {
+  if (authError || !user || !(await isUserGroupMember(supabase, groupId, user.id))) {
     return { items: [], hasMore: false, nextCursor: null };
   }
 

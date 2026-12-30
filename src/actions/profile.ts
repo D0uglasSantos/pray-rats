@@ -87,9 +87,10 @@ export async function getRanking(
 
   const {
     data: { user },
+    error: authError,
   } = await supabase.auth.getUser();
 
-  if (user && !(await isUserGroupMember(supabase, groupId, user.id))) {
+  if (authError || !user || !(await isUserGroupMember(supabase, groupId, user.id))) {
     return [];
   }
 
@@ -119,15 +120,15 @@ export async function getRanking(
     }));
   }
 
-  if (!options.currentUserId) return ranking;
+  if (options.currentUserId !== user.id) return ranking;
 
-  const alreadyVisible = ranking.some((row) => row.user_id === options.currentUserId);
+  const alreadyVisible = ranking.some((row) => row.user_id === user.id);
   if (alreadyVisible) return ranking;
 
   const currentUserEntry = await getCurrentUserRankingEntry(
     groupId,
     period,
-    options.currentUserId,
+    user.id,
   );
   if (!currentUserEntry) return ranking;
 
