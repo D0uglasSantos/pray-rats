@@ -1,15 +1,15 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useTransition } from "react";
 import { updateProfile } from "@/actions/profile";
 import { useToast } from "@/components/ui/toast";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Card } from "@/components/ui/card";
-import type { Profile } from "@/types/database";
+import type { DisplayProfile } from "@/types/database";
 
-export function ProfileForm({ profile }: { profile: Profile | null }) {
+export function ProfileForm({ profile }: { profile: Pick<DisplayProfile, "name" | "bio"> | null }) {
   const [isPending, startTransition] = useTransition();
   const { showToast } = useToast();
 

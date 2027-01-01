@@ -43,7 +43,7 @@ export default async function ProfilePage() {
         {profile?.bio && (
           <p className="text-sm text-muted mt-1 max-w-xs">{profile.bio}</p>
         )}
-        <p className="text-xs text-muted mt-1">{profile?.email}</p>
+        {user.email && <p className="text-xs text-muted mt-1">{user.email}</p>}
       </div>
 
       <div className="grid grid-cols-3 gap-3">

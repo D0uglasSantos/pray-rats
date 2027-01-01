@@ -2,32 +2,37 @@
 
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
-import type { Profile } from "@/types/database";
+import type { DisplayProfile } from "@/types/database";
 
 export function useProfile(userId?: string) {
-  const [profile, setProfile] = useState<Profile | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [result, setResult] = useState<{
+    userId: string;
+    profile: DisplayProfile | null;
+    error: string | null;
+  } | null>(null);
 
   useEffect(() => {
-    if (!userId) {
-      setLoading(false);
-      return;
-    }
+    if (!userId) return;
 
+    let active = true;
     const supabase = createClient();
 
     supabase
       .from("profiles")
-      .select("*")
+      .select("id, name, avatar_url, bio")
       .eq("id", userId)
       .single()
       .then(({ data, error: err }) => {
-        if (err) setError(err.message);
-        else setProfile(data);
-        setLoading(false);
+        if (active) setResult({ userId, profile: err ? null : data, error: err?.message ?? null });
       });
+
+    return () => { active = false; };
   }, [userId]);
 
-  return { profile, loading, error };
+  const current = result?.userId === userId ? result : null;
+  return {
+    profile: current?.profile ?? null,
+    loading: Boolean(userId && !current),
+    error: current?.error ?? null,
+  };
 }
