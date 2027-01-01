@@ -11,7 +11,7 @@ import {
   getPostgresWeekStartISO,
 } from "@/lib/postgres-dates";
 import type { ActionResult } from "@/actions/auth";
-import type { GroupRanking, PeriodType } from "@/types/database";
+import type { DisplayProfile, GroupRanking, PeriodType } from "@/types/database";
 
 const RANKING_FIELDS = "group_id,user_id,name,avatar_url,total_checkins,total_points";
 const RANKING_LIMIT_DEFAULT = 50;
@@ -203,12 +203,12 @@ export async function updateAvatarUrl(avatarUrl: string): Promise<ActionResult> 
   return { success: true };
 }
 
-export async function getProfile(userId: string) {
+export async function getProfile(userId: string): Promise<DisplayProfile | null> {
   const supabase = await createClient();
 
   const { data } = await supabase
     .from("profiles")
-    .select("*")
+    .select("id, name, avatar_url, bio")
     .eq("id", userId)
     .single();
 

@@ -29,6 +29,8 @@ export interface Profile {
   updated_at: string;
 }
 
+export type DisplayProfile = Pick<Profile, "id" | "name" | "avatar_url" | "bio">;
+
 export interface Group {
   id: string;
   name: string;

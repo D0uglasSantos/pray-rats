@@ -579,12 +579,15 @@ export async function getGroupMembers(groupId: string) {
 
   const { data, error } = await supabase
     .from("group_members")
-    .select("*, profile:profiles(*)")
+    .select("id, group_id, user_id, role, joined_at, profile:profiles(id, name, avatar_url)")
     .eq("group_id", groupId)
     .order("joined_at", { ascending: true });
 
   if (error) return [];
-  return data ?? [];
+  return (data ?? []).map((member) => ({
+    ...member,
+    profile: Array.isArray(member.profile) ? member.profile[0] ?? null : member.profile,
+  }));
 }
 
 export async function getGroupActivities(groupId: string) {
